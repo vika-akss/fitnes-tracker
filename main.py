@@ -1,11 +1,12 @@
-# Основные библиотеки Python
 import csv
 import os
 import logging
 import asyncio
 from datetime import datetime
-# базовая структура телеграм бота на aiogram создана на основе официальных примеров и шаблонов: https://docs.aiogram.dev/en/latest/
-from aiogram import Bot, Dispatcher,types
+
+# базовая структура телеграм бота на aiogram создана на основе
+# официальных примеров и шаблонов: https://docs.aiogram.dev/en/latest/
+from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
@@ -14,15 +15,14 @@ from aiogram.types import ReplyKeyboardMarkup, KeyboardButton
 from aiogram.enums import ParseMode
 
 API_TOKEN = "8304008212:AAHq4dcmIYZvVjp21z2vW3_99DDC5eEOsHI"
-
 DATA_FILE = "workouts.csv"
-
-# Список упражнений
-EXERCISES = ["Приседания", "Жим лёжа", "Становая тяга", "Подтягивания", "Отжимания"]
+EXERCISES = ["Приседания", "Жим лёжа", "Становая тяга",
+             "Подтягивания", "Отжимания"]
 
 # Настройка логирования
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
 
 # ========== СОСТОЯНИЯ (FSM) ==========
 class AddWorkout(StatesGroup):
@@ -43,6 +43,7 @@ class AddWorkout(StatesGroup):
     reps = State()
     weight = State()
 
+
 # ========== БАЗА ДАННЫХ ==========
 def init_db():
     """
@@ -54,10 +55,13 @@ def init_db():
     if not os.path.exists(DATA_FILE):
         with open(DATA_FILE, 'w', encoding='utf-8', newline='') as f:
             writer = csv.writer(f)
-            writer.writerow(['user_id', 'date', 'exercise', 'sets', 'reps', 'weight'])
+            writer.writerow(['user_id', 'date', 'exercise',
+                             'sets', 'reps', 'weight'])
         logger.info("✅ Создан файл workouts.csv")
 
-def save_workout(user_id: int, exercise: str, sets: int, reps: int, weight: float) -> bool:
+
+def save_workout(user_id: int, exercise: str, sets: int,
+                 reps: int, weight: float) -> bool:
     """
     Сохраняет тренировку в CSV файл.
 
@@ -85,6 +89,7 @@ def save_workout(user_id: int, exercise: str, sets: int, reps: int, weight: floa
     except Exception as e:
         logger.error(f"❌ Ошибка сохранения: {e}")
         return False
+
 
 def get_user_workouts(user_id: int, limit: int = 10) -> list:
     """
@@ -158,7 +163,7 @@ async def help_command(message: types.Message):
 
 async def history_command(message: types.Message):
     """
-    Обрабатывает команду /history. Показывает последние тренировки пользователя.
+    Обрабатывает команду /history. Показывает последние тренировки.
 
     :param message: Сообщение от пользователя с командой.
     :type message: types.Message
@@ -166,7 +171,8 @@ async def history_command(message: types.Message):
     workouts = get_user_workouts(message.from_user.id, limit=10)
 
     if not workouts:
-        await message.answer("📭 У вас пока нет тренировок.\n\nДобавьте первую: /add")
+        await message.answer("📭 У вас пока нет тренировок.\n\n"
+                             "Добавьте первую: /add")
         return
 
     text = "📋 **Ваши последние тренировки:**\n\n"
@@ -190,35 +196,25 @@ async def stats_command(message: types.Message):
     if not workouts:
         await message.answer("📭 Нет данных для статистики.")
         return
+
     dates = set()
     exercises_set = set()
     total_volume = 0
 
     for w in workouts:
-        # Добавляем дату тренировки
-        date = w['date'][:10]  # Берем только дату (без времени)
+        date = w['date'][:10]
         dates.add(date)
-        # Добавляем упражнение
         exercises_set.add(w['exercise'])
-        # Считаем тоннаж
         try:
             sets = int(w['sets'])
             reps = int(w['reps'])
             weight = float(w['weight'])
             total_volume += sets * reps * weight
-        except:
+        except Exception:
             pass
 
-    # Дни тренировок = количество тренировок
     total_workouts = len(dates)
     diff_exercises = len(exercises_set)
-
-    # Если нужна самая частая дата тренировок
-    if workouts:
-        # Находим самую частую дату тренировок
-        from collections import Counter
-        date_counts = Counter([w['date'][:10] for w in workouts])
-        most_common_date = date_counts.most_common(1)[0]
 
     await message.answer(
         f"📊 **Ваша статистика:**\n\n"
@@ -232,7 +228,7 @@ async def stats_command(message: types.Message):
 
 async def progress_command(message: types.Message):
     """
-    Показывает прогресс по конкретному упражнению
+    Показывает прогресс по конкретному упражнению.
 
     :param message: Сообщение от пользователя.
     :type message: types.Message
@@ -244,7 +240,6 @@ async def progress_command(message: types.Message):
             await message.answer("📭 Нет данных для просмотра прогресса.")
             return
 
-        # Группируем по упражнениям
         progress = {}
         for w in workouts:
             ex = w['exercise']
@@ -252,14 +247,12 @@ async def progress_command(message: types.Message):
                 progress[ex] = []
             progress[ex].append(w)
 
-        # Формируем ответ
         text = "📈 **Прогресс по упражнениям:**\n\n"
 
         for exercise, ex_workouts in progress.items():
             text += f"🏋️ **{exercise}**: {len(ex_workouts)} раз\n"
 
-            # Показываем последние 3 веса
-            last_workouts = ex_workouts[-3:]  # Последние 3 тренировки
+            last_workouts = ex_workouts[-3:]
             for w in last_workouts:
                 date_short = w['date'][:10]
                 text += f"   {date_short}: {w['weight']}кг\n"
@@ -270,6 +263,7 @@ async def progress_command(message: types.Message):
     except Exception as e:
         logger.error(f"❌ Ошибка в progress_command: {e}")
         await message.answer("❌ Ошибка при получении прогресса")
+
 
 async def handle_unknown_message(message: types.Message):
     """
@@ -289,17 +283,17 @@ async def handle_unknown_message(message: types.Message):
         "/help - помощь"
     )
 
+
 # ========== ДИАЛОГ ДОБАВЛЕНИЯ ТРЕНИРОВКИ ==========
 async def add_command(message: types.Message, state: FSMContext):
     """
     Начинает процесс добавления тренировки.
 
-    :param message: Сообщение от пользователя с командой /add.
+    :param message: Сообщение от пользователя с командой
     :type message: types.Message
     :param state: Текущее состояние FSM.
     :type state: FSMContext
     """
-    # Создаём клавиатуру с упражнениями
     keyboard = ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text=ex) for ex in EXERCISES[i:i + 2]]
@@ -357,6 +351,7 @@ async def process_sets(message: types.Message, state: FSMContext):
     await message.answer("Введите количество повторений в подходе:")
     await state.set_state(AddWorkout.reps)
 
+
 async def process_reps(message: types.Message, state: FSMContext):
     """
     Обрабатывает ввод количества повторений.
@@ -398,11 +393,10 @@ async def process_weight(message: types.Message, state: FSMContext):
         await message.answer("Введите число! Например: 42.5")
         return
 
-    # Получаем все данные из состояния
     data = await state.get_data()
 
-    # Сохраняем тренировку
-    if save_workout(message.from_user.id, data['exercise'], data['sets'], data['reps'], weight):
+    if save_workout(message.from_user.id, data['exercise'],
+                    data['sets'], data['reps'], weight):
         await message.answer(
             f"✅ **Тренировка сохранена!**\n\n"
             f"{data['exercise']}\n"
@@ -414,8 +408,8 @@ async def process_weight(message: types.Message, state: FSMContext):
     else:
         await message.answer("❌ Ошибка при сохранении тренировки")
 
-    # Завершаем состояние
     await state.clear()
+
 
 # ========== ЗАПУСК БОТА ==========
 async def main():
@@ -427,32 +421,26 @@ async def main():
     storage = MemoryStorage()
     dp = Dispatcher(storage=storage)
 
-    # Регистрация команд
     dp.message.register(start_command, Command("start"))
     dp.message.register(help_command, Command("help"))
     dp.message.register(history_command, Command("history"))
     dp.message.register(stats_command, Command("stats"))
     dp.message.register(add_command, Command("add"))
     dp.message.register(progress_command, Command("progress"))
-    # Регистрация обработчиков состояний
     dp.message.register(process_exercise, AddWorkout.exercise)
     dp.message.register(process_sets, AddWorkout.sets)
     dp.message.register(process_reps, AddWorkout.reps)
     dp.message.register(process_weight, AddWorkout.weight)
-
-    # Регистрация обработчика случайных сообщений
     dp.message.register(handle_unknown_message)
 
-    # Инициализация базы данных
     init_db()
 
-    # Запуск бота
     print("✅ Бот запущен")
     print("📱 Ищите бота в Telegram и напишите /start")
     print("🛑 Нажмите Ctrl+C для остановки")
 
     await dp.start_polling(bot)
 
+
 if __name__ == "__main__":
     asyncio.run(main())
-
