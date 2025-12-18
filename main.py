@@ -16,12 +16,12 @@ DATA_FILE = "workouts.csv"
 EXERCISES = ["Приседания", "Жим лёжа", "Становая тяга",
              "Подтягивания", "Отжимания"]
 
-# Настройка логирования
+# настройка логирования
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-# ========== СОСТОЯНИЯ (FSM) ==========
+# состояния FSM
 class AddWorkout(StatesGroup):
     """
     Машина состояний для добавления тренировки.
@@ -41,7 +41,7 @@ class AddWorkout(StatesGroup):
     weight = State()
 
 
-# ========== БАЗА ДАННЫХ ==========
+# база данных
 def init_db():
     """
     Создаёт файл для хранения тренировок, если его нет.
@@ -116,7 +116,7 @@ def get_user_workouts(user_id: int, limit: int = 10) -> list:
     return workouts[-limit:] if limit else workouts
 
 
-# ========== КОМАНДЫ БОТА ==========
+# команды бота
 async def start_command(message: types.Message):
     """
     Обработчик команды /start.
@@ -281,7 +281,7 @@ async def handle_unknown_message(message: types.Message):
     )
 
 
-# ========== ДИАЛОГ ДОБАВЛЕНИЯ ТРЕНИРОВКИ ==========
+# диалог добавления тренировки
 async def add_command(message: types.Message, state: FSMContext):
     """
     Начинает процесс добавления тренировки.
@@ -408,7 +408,7 @@ async def process_weight(message: types.Message, state: FSMContext):
     await state.clear()
 
 
-# ========== ЗАПУСК БОТА ==========
+# запуск бота
 async def main():
     """
     Главная функция запуска бота.
