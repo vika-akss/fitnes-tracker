@@ -3,9 +3,6 @@ import os
 import logging
 import asyncio
 from datetime import datetime
-
-# базовая структура телеграм бота на aiogram создана на основе
-# официальных примеров и шаблонов: https://docs.aiogram.dev/en/latest/
 from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
@@ -50,7 +47,7 @@ def init_db():
     Создаёт файл для хранения тренировок, если его нет.
 
     :raises PermissionError: Если нет прав для создания файла.
-    :raises OSOError: При других ошибках файловой системы.
+    :raises OSError: При других ошибках файловой системы.
     """
     if not os.path.exists(DATA_FILE):
         with open(DATA_FILE, 'w', encoding='utf-8', newline='') as f:
@@ -136,7 +133,6 @@ async def start_command(message: types.Message):
         "/stats - статистика\n"
         "/progress - прогресс по упражнению\n"
         "/help - помощь",
-        parse_mode=ParseMode.MARKDOWN
     )
 
 
@@ -148,7 +144,7 @@ async def help_command(message: types.Message):
     :type message: types.Message
     """
     await message.answer(
-        "📖 **Помощь по командам:**\n\n"
+        "📖 *Помощь по командам:*\n\n"
         "/add - добавить тренировку\n"
         "• Выберите упражнение\n"
         "• Введите подходы\n"
@@ -175,7 +171,7 @@ async def history_command(message: types.Message):
                              "Добавьте первую: /add")
         return
 
-    text = "📋 **Ваши последние тренировки:**\n\n"
+    text = "📋 *Ваши последние тренировки:*\n\n"
     for i, w in enumerate(reversed(workouts), 1):
         date_short = w['date'][:10]
         text += f"{i}. {date_short} - {w['exercise']}\n"
@@ -216,6 +212,7 @@ async def stats_command(message: types.Message):
     total_workouts = len(dates)
     diff_exercises = len(exercises_set)
 
+
     await message.answer(
         f"📊 **Ваша статистика:**\n\n"
         f"Всего тренировок: {total_workouts}\n"
@@ -247,10 +244,10 @@ async def progress_command(message: types.Message):
                 progress[ex] = []
             progress[ex].append(w)
 
-        text = "📈 **Прогресс по упражнениям:**\n\n"
+        text = "📈 *Прогресс по упражнениям:*\n\n"
 
         for exercise, ex_workouts in progress.items():
-            text += f"🏋️ **{exercise}**: {len(ex_workouts)} раз\n"
+            text += f"🏋️ *{exercise}*: {len(ex_workouts)} раз\n"
 
             last_workouts = ex_workouts[-3:]
             for w in last_workouts:
@@ -398,7 +395,7 @@ async def process_weight(message: types.Message, state: FSMContext):
     if save_workout(message.from_user.id, data['exercise'],
                     data['sets'], data['reps'], weight):
         await message.answer(
-            f"✅ **Тренировка сохранена!**\n\n"
+            f"✅ *Тренировка сохранена!*\n\n"
             f"{data['exercise']}\n"
             f"{data['sets']} подхода × {data['reps']} повторений\n"
             f"Вес: {weight} кг\n\n"
@@ -435,9 +432,9 @@ async def main():
 
     init_db()
 
-    print("✅ Бот запущен")
-    print("📱 Ищите бота в Telegram и напишите /start")
-    print("🛑 Нажмите Ctrl+C для остановки")
+    print("Бот запущен")
+    print("Ищите бота в Telegram и напишите /start")
+    print("Нажмите Ctrl+C для остановки")
 
     await dp.start_polling(bot)
 
