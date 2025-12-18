@@ -20,7 +20,7 @@ def test_get_user_workouts_positive():
 
 def test_get_user_workouts_negative():
     workouts = get_user_workouts(999999999)
-    # Должен быть пустой список для несуществующего пользователя
+    # Должен быть пустой список для нового пользователя
     assert workouts == [] or workouts is None
 
 
@@ -33,3 +33,13 @@ def test_exercises_negative():
     assert "Бег" not in EXERCISES
     assert "Плавание" not in EXERCISES
 
+
+def test_save_workout_float_weight():
+    """Тест сохранения с дробным весом (2.5 кг)"""
+    result = save_workout(400, "Жим лёжа", 5, 5, 42.5)
+    assert result is True
+
+def test_save_workout_zero_weight():
+    """Тест сохранения с весом 0 (упражнения без веса)"""
+    result = save_workout(500, "Подтягивания", 4, 8, 0)
+    assert result is True
